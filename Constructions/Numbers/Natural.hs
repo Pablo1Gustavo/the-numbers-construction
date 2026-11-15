@@ -54,6 +54,10 @@ odd = undefined
 (<^>) :: Nat -> Nat -> Nat
 (<^>) = undefined
 
+-- Tetration: a <^^> b = a ^ (a ^ (a ^ ...)) with b copies of a.
+(<^^>) :: Nat -> Nat -> Nat
+(<^^>) = undefined
+
 -- a <|> b tests whether a divides b.
 (<|>) :: Nat -> Nat -> Bool
 (<|>) = undefined
