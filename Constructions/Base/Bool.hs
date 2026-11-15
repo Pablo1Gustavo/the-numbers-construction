@@ -16,11 +16,6 @@ data Bool = False | True
 instance Show Bool where
     show = undefined
 
-instance Enum Bool where
-    toEnum = undefined
-
-    fromEnum = undefined
-
 -- NOT
 not :: Bool -> Bool
 not = undefined
