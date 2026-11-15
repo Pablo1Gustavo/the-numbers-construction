@@ -16,10 +16,6 @@ instance Eq Q where
 instance Ord Q where
     (<=) = undefined
 
-    min = undefined
-
-    max = undefined
-
 natToQ :: Nat -> Q
 natToQ = zToQ . Z.natToZ
 

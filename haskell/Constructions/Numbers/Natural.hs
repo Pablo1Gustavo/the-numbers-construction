@@ -14,11 +14,6 @@ instance Eq Nat where
 instance Ord Nat where
     (<=) = undefined
 
-    -- Define min and max without using (<=).
-    min = undefined
-
-    max = undefined
-
 isZero :: Nat -> Bool
 isZero = undefined
 
@@ -90,9 +85,10 @@ instance Num Nat where
     (+) = (<+>)
     (*) = (<*>)
     (-) = (<->)
+
     abs n = n
     signum = sg
-    fromInteger = undefined
+    fromInteger = toNat
 
 infixl 6 <+>, <->
 infixl 7 <*>, </>, <%>

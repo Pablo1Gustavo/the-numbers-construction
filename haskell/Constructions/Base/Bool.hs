@@ -16,6 +16,12 @@ data Bool = False | True
 instance Show Bool where
     show = undefined
 
+instance Eq Bool where
+    (==) = undefined
+
+instance Ord Bool where
+    (<=) = undefined
+
 -- NOT
 not :: Bool -> Bool
 not = undefined

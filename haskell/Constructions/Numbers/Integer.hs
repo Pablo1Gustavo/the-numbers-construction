@@ -14,10 +14,6 @@ instance Eq Z where
 instance Ord Z where
     (<=) = undefined
 
-    min = undefined
-
-    max = undefined
-
 natToZ :: Nat -> Z
 natToZ n = Z n 0
 
