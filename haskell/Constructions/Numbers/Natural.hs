@@ -21,6 +21,9 @@ isZero = undefined
 pred :: Nat -> Nat
 pred = undefined
 
+sg :: Nat -> Nat
+sg = undefined
+
 even :: Nat -> Bool
 even = undefined
 
@@ -30,21 +33,8 @@ odd = undefined
 (<+>) :: Nat -> Nat -> Nat
 (<+>) = undefined
 
--- Monus: subtraction returns Zero when the result would be less than Zero.
-(<->) :: Nat -> Nat -> Nat
-(<->) = undefined
-
 (<*>) :: Nat -> Nat -> Nat
 (<*>) = undefined
-
--- Integer quotient rounded down: 7 / 2 = 3. Division by Zero is undefined.
-(</>) :: Nat -> Nat -> Nat
-(</>) = undefined
-
--- For b > 0, a = (a </> b) * b + (a <%> b), with 0 <= a <%> b < b.
--- Remainder with a Zero divisor is undefined.
-(<%>) :: Nat -> Nat -> Nat
-(<%>) = undefined
 
 (<^>) :: Nat -> Nat -> Nat
 (<^>) = undefined
@@ -53,26 +43,33 @@ odd = undefined
 (<^^>) :: Nat -> Nat -> Nat
 (<^^>) = undefined
 
--- a <|> b tests whether a divides b.
+factorial :: Nat -> Nat
+factorial = undefined
+
+-- Monus: clamp negative results to Zero.
+(<->) :: Nat -> Nat -> Nat
+(<->) = undefined
+
+-- Quotient rounded down. The divisor must be nonzero.
+(</>) :: Nat -> Nat -> Nat
+(</>) = undefined
+
+-- For b > 0, the remainder is in [0, b).
+(<%>) :: Nat -> Nat -> Nat
+(<%>) = undefined
+
+-- Zero divides only Zero.
 (<|>) :: Nat -> Nat -> Bool
 (<|>) = undefined
 
 divides :: Nat -> Nat -> Bool
 divides = (<|>)
 
--- Absolute difference: the distance between the operands, regardless of order.
-absDiff :: Nat -> Nat -> Nat
-absDiff = undefined
-
 (|-|) :: Nat -> Nat -> Nat
-(|-|) = absDiff
+(|-|) = undefined
 
-factorial :: Nat -> Nat
-factorial = undefined
-
--- Return Zero for zero and Succ Zero for positive numbers.
-sg :: Nat -> Nat
-sg = undefined
+absDiff :: Nat -> Nat -> Nat
+absDiff = (|-|)
 
 -- Do not use these conversions to implement the exercises above.
 toNat :: Integral a => a -> Nat
@@ -90,8 +87,7 @@ instance Num Nat where
     signum = sg
     fromInteger = toNat
 
-infixl 6 <+>, <->
+infixr 8 <^>, <^^>
 infixl 7 <*>, </>, <%>
-infixr 8 <^>
+infixl 6 <+>, <->, |-|, `absDiff`
 infix 4 <|>, `divides`
-infixl 6 |-|, `absDiff`

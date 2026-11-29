@@ -26,25 +26,42 @@ pred :: Nat -> Nat
 pred Zero = Zero
 pred (Succ n) = n
 
+sg :: Nat -> Nat
+sg Zero = Zero
+sg (Succ _) = Succ Zero
+
 even :: Nat -> Bool
 even Zero = True
 even (Succ n) = odd n
 
 odd :: Nat -> Bool
-odd = not . even
+odd Zero = False
+odd (Succ n) = even n
 
 (<+>) :: Nat -> Nat -> Nat
 Zero <+> n = n
 Succ m <+> n = Succ (m <+> n)
 
+(<*>) :: Nat -> Nat -> Nat
+Zero <*> _ = Zero
+Succ m <*> n = n <+> (m <*> n)
+
+(<^>) :: Nat -> Nat -> Nat
+_ <^> Zero = Succ Zero
+m <^> Succ n = m <*> (m <^> n)
+
+(<^^>) :: Nat -> Nat -> Nat
+_ <^^> Zero = Succ Zero
+m <^^> Succ n = m <^> (m <^^> n)
+
+factorial :: Nat -> Nat
+factorial Zero = Succ Zero
+factorial (Succ n) = Succ n <*> factorial n
+
 (<->) :: Nat -> Nat -> Nat
 m <-> Zero = m
 Zero <-> Succ _ = Zero
 Succ m <-> Succ n = m <-> n
-
-(<*>) :: Nat -> Nat -> Nat
-Zero <*> _ = Zero
-Succ m <*> n = n <+> (m <*> n)
 
 (</>) :: Nat -> Nat -> Nat
 m </> n
@@ -56,14 +73,6 @@ m <%> n
     | m < n = m
     | otherwise = (m <-> n) <%> n
 
-(<^>) :: Nat -> Nat -> Nat
-_ <^> Zero = Succ Zero
-m <^> Succ n = m <*> (m <^> n)
-
-(<^^>) :: Nat -> Nat -> Nat
-_ <^^> Zero = Succ Zero
-m <^^> Succ n = m <^> (m <^^> n)
-
 (<|>) :: Nat -> Nat -> Bool
 Zero <|> n = isZero n
 m <|> n = isZero (n <%> m)
@@ -71,19 +80,11 @@ m <|> n = isZero (n <%> m)
 divides :: Nat -> Nat -> Bool
 divides = (<|>)
 
-absDiff :: Nat -> Nat -> Nat
-absDiff m n = (m <-> n) <+> (n <-> m)
-
 (|-|) :: Nat -> Nat -> Nat
-(|-|) = absDiff
+n |-| m = (n <-> m) <+> (m <-> n)
 
-factorial :: Nat -> Nat
-factorial Zero = Succ Zero
-factorial (Succ n) = Succ n <*> factorial n
-
-sg :: Nat -> Nat
-sg Zero = Zero
-sg (Succ _) = Succ Zero
+absDiff :: Nat -> Nat -> Nat
+absDiff = (|-|)
 
 toNat :: Integral a => a -> Nat
 toNat n
@@ -103,8 +104,7 @@ instance Num Nat where
     signum = sg
     fromInteger = toNat
 
-infixl 6 <+>, <->
-infixl 7 <*>, </>, <%>
 infixr 8 <^>, <^^>
+infixl 7 <*>, </>, <%>
+infixl 6 <+>, <->, |-|, `absDiff`
 infix 4 <|>, `divides`
-infixl 6 |-|, `absDiff`
