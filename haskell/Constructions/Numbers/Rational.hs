@@ -1,33 +1,41 @@
 module Constructions.Numbers.Rational where
 
-import Prelude hiding (Rational, floor, ceiling, truncate, round, (<*>))
-import Constructions.Numbers.Natural (Nat(..))
-import Constructions.Numbers.Integer (Z(..))
-import qualified Constructions.Numbers.Integer as Z
+import Prelude hiding (floor, truncate, round, (<*>))
+import Constructions.Numbers.Integer (Z, natToZ)
+import Constructions.Numbers.Natural (Nat)
 
--- Q a b represents a / b; every operation must reject a zero denominator.
+-- Q a b represents a / b; b is positive and a carries the sign.
 data Q = Q Z Z
     deriving (Show)
 
 instance Eq Q where
-    -- Q a b == Q c d exactly when a*d == c*b, for nonzero denominators.
     (==) = undefined
 
 instance Ord Q where
     (<=) = undefined
 
-natToQ :: Nat -> Q
-natToQ = zToQ . Z.natToZ
-
 zToQ :: Z -> Q
 zToQ z = Q z 1
 
--- Reduce by the GCD, keep the denominator positive and represent zero as 0/1.
+natToQ :: Nat -> Q
+natToQ = zToQ . natToZ
+
+-- Requires a nonzero numerator.
+inverse :: Q -> Q
+inverse = undefined
+
+-- Reduce to lowest terms.
 normalize :: Q -> Q
 normalize = undefined
 
 isZero :: Q -> Bool
 isZero = undefined
+
+sg :: Q -> Q
+sg = undefined
+
+abso :: Q -> Q
+abso = undefined
 
 (<+>) :: Q -> Q -> Q
 (<+>) = undefined
@@ -38,7 +46,7 @@ isZero = undefined
 (<*>) :: Q -> Q -> Q
 (<*>) = undefined
 
--- Exact division; the divisor must represent a nonzero rational.
+-- The divisor must be nonzero.
 (</>) :: Q -> Q -> Q
 (</>) = undefined
 
@@ -46,49 +54,41 @@ isZero = undefined
 (<^>) :: Q -> Z -> Q
 (<^>) = undefined
 
--- Return -1, 0 or 1 as a rational, according to the sign.
-sg :: Q -> Q
-sg = undefined
-
--- Greatest integer <= x, represented as a rational with denominator 1.
+-- All four rounding functions return a rational with denominator 1.
 floor :: Q -> Q
 floor = undefined
 
--- Least integer >= x, represented as a rational with denominator 1.
-ceiling :: Q -> Q
-ceiling = undefined
+ceil :: Q -> Q
+ceil = undefined
 
--- Round toward zero, returning a rational with denominator 1.
+-- Round toward zero.
 truncate :: Q -> Q
 truncate = undefined
 
--- Round to the nearest integer, ties to even; return a denominator of 1.
+-- Round halfway cases to even.
 round :: Q -> Q
 round = undefined
 
+toQ :: Real a => a -> Q
+toQ = undefined
+
+fromQ :: Fractional a => Q -> a
+fromQ = undefined
+
 instance Num Q where
     (+) = (<+>)
-
     (*) = (<*>)
-
     (-) = (<->)
 
-    negate = undefined
-
-    abs = undefined
-
+    abs = abso
     signum = sg
-
-    fromInteger = undefined
+    fromInteger = toQ
 
 instance Fractional Q where
     (/) = (</>)
 
-    -- The reciprocal is undefined for any representation of zero.
-    recip = undefined
-
-    -- Do not use this conversion to implement the exercises above.
-    fromRational = undefined
+    recip = inverse
+    fromRational = toQ
 
 infixl 6 <+>, <->
 infixl 7 <*>, </>
