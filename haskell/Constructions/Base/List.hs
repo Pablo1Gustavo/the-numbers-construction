@@ -81,7 +81,7 @@ init = undefined
 inits :: List a -> List (List a)
 inits = undefined
 
--- Include the empty subsequence; preserve element order.
+-- Include Nil and preserve element order.
 subsequences :: List a -> List (List a)
 subsequences = undefined
 
@@ -108,7 +108,7 @@ elem = undefined
 elem' :: Eq a => a -> List a -> Bool
 elem' = undefined
 
--- Zero-based indexing; negative and out-of-range indices are undefined.
+-- Requires a valid zero-based index.
 (!!) :: Integral i => List a -> i -> a
 (!!) = undefined
 
@@ -152,7 +152,7 @@ intercalate = undefined
 nub :: Eq a => List a -> List a
 nub = undefined
 
--- Split in one traversal; nonpositive counts leave the input in the second part.
+-- Split in one traversal. Treat nonpositive counts as zero.
 splitAt :: Integral i => i -> List a -> (List a, List a)
 splitAt = undefined
 
@@ -160,7 +160,7 @@ splitAt = undefined
 break :: (a -> Bool) -> List a -> (List a, List a)
 break = undefined
 
--- Split at newlines; a final newline does not add an extra trailing line.
+-- A final newline adds no extra line.
 lines :: String -> List String
 lines = undefined
 
@@ -179,7 +179,7 @@ unwords = undefined
 transpose :: List (List a) -> List (List a)
 transpose = undefined
 
--- Compare letters only, ignoring case: "Madam, I'm Adam" is a palindrome.
+-- Compare only letters, ignoring case.
 palindrome :: String -> Bool
 palindrome = undefined
 
