@@ -16,11 +16,11 @@ getLine = undefined
 getInt :: IO Int
 getInt = undefined
 
--- Return Nothing for invalid or out-of-range integers.
+-- Return Nothing for invalid input or overflow.
 getSafeInt :: IO (Maybe Int)
 getSafeInt = undefined
 
--- With normal terminal buffering, reading a key may require pressing Enter.
+-- A buffered terminal may require Enter.
 pause :: IO ()
 pause = undefined
 
@@ -44,7 +44,7 @@ putStrLn = lnize putStr
 putCharLn :: Char -> IO ()
 putCharLn = lnize putChar
 
--- Transform standard input through EOF and print the result.
+-- Transform standard input and print the result.
 interact :: (String -> String) -> IO ()
 interact = undefined
 
@@ -67,7 +67,6 @@ guard = undefined
 forever :: IO a -> IO b
 forever = undefined
 
--- Preserve effects and discard the result.
 void :: IO a -> IO ()
 void = undefined
 
@@ -75,7 +74,7 @@ void = undefined
 (>>) :: IO a -> IO b -> IO b
 (>>) = undefined
 
--- Pass the action's result to the next action.
+-- Pass the result to the next action.
 (>>=) :: IO a -> (a -> IO b) -> IO b
 (>>=) = undefined
 
@@ -86,7 +85,7 @@ void = undefined
 (<=<) :: (b -> IO c) -> (a -> IO b) -> a -> IO c
 (<=<) = flip (>=>)
 
--- Preserve the action's effects, replacing its result with the supplied value.
+-- Replace the result while preserving effects.
 ($>) :: IO a -> b -> IO b
 ($>) = undefined
 
