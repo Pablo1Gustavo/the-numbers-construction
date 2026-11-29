@@ -1,8 +1,7 @@
 module Constructions.Numbers.Rational where
 
 import Prelude hiding (floor, truncate, round, (<*>))
-import Constructions.Numbers.Integer (Z, natToZ)
-import Constructions.Numbers.Natural (Nat)
+import Constructions.Numbers.Integer (Z)
 
 -- Q a b represents a / b; b is positive and a carries the sign.
 data Q = Q Z Z
@@ -16,9 +15,6 @@ instance Ord Q where
 
 zToQ :: Z -> Q
 zToQ z = Q z 1
-
-natToQ :: Nat -> Q
-natToQ = zToQ . natToZ
 
 -- Requires a nonzero numerator.
 inverse :: Q -> Q

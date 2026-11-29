@@ -1,36 +1,68 @@
 module Constructions.Numbers.Real where
 
-import Prelude hiding (Real, pi, sqrt, exp, sin, cos, tan, (<*>))
-import Constructions.Numbers.Natural (Nat(..))
+import Prelude hiding (sequence, (!!), (<*>), sqrt, pi, log, exp, sin, cos, tan)
 import Constructions.Numbers.Integer (Z)
-import Constructions.Numbers.Rational (Q)
-import qualified Constructions.Numbers.Rational as Q
+import Constructions.Numbers.Natural (Nat(..))
+import Constructions.Numbers.Rational (Q, fromQ, toQ)
 
--- Only Cauchy sequences are valid; equivalent sequences differ by a null sequence.
--- No fixed convergence rate is required, and arbitrary sequences cannot be validated.
+-- A real is represented by a Cauchy sequence. Exact Eq and Ord are unavailable.
+-- Inspect individual terms to display approximations.
 newtype R = R (Nat -> Q)
-
--- Display
--- No derived Show for functions; display selected rational approximations instead.
-
--- Equality and ordering
--- No Eq or Ord: exact comparison of limits is not generally decidable.
--- Comparing finitely many terms cannot determine equality or order in general.
-
--- An index selects a term, not a guaranteed number of accurate digits.
-approximate :: Nat -> R -> Q
-approximate = undefined
 
 qToR :: Q -> R
 qToR q = R (const q)
 
-natToR :: Nat -> R
-natToR = qToR . Q.natToQ
+sequence :: R -> [Q]
+sequence (R f) = map f (iterate Succ Zero)
 
-zToR :: Z -> R
-zToR = qToR . Q.zToQ
+-- Termwise sign may fail to converge when the limit is zero.
+sg :: R -> R
+sg = undefined
 
--- Define arithmetic term by term; preserve equivalence of representatives.
+abso :: R -> R
+abso = undefined
+
+(!!) :: R -> Nat -> Q
+(R f) !! n = f n
+
+-- Default term index. It does not guarantee a given accuracy.
+limit :: Nat
+limit = 5
+
+-- Compare the terms at index n with a nonnegative tolerance.
+approxEq :: Nat -> Q -> R -> R -> Bool
+approxEq = undefined
+
+(=~) :: Q -> R -> R -> Bool
+(=~) = approxEq limit
+
+aproxL :: Nat -> Q -> R -> R -> Bool
+aproxL = undefined
+
+(<~) :: Q -> R -> R -> Bool
+(<~) = aproxL limit
+
+aproxG :: Nat -> Q -> R -> R -> Bool
+aproxG = undefined
+
+(>~) :: Q -> R -> R -> Bool
+(>~) = aproxG limit
+
+aproxLeq :: Nat -> Q -> R -> R -> Bool
+aproxLeq n tolerance x y = not (aproxG n tolerance x y)
+
+(<=~) :: Q -> R -> R -> Bool
+(<=~) = aproxLeq limit
+
+aproxGeq :: Nat -> Q -> R -> R -> Bool
+aproxGeq n tolerance x y = not (aproxL n tolerance x y)
+
+(>=~) :: Q -> R -> R -> Bool
+(>=~) = aproxGeq limit
+
+combine :: (Q -> Q -> Q) -> R -> R -> R
+combine = undefined
+
 (<+>) :: R -> R -> R
 (<+>) = undefined
 
@@ -40,107 +72,114 @@ zToR = qToR . Q.zToQ
 (<*>) :: R -> R -> R
 (<*>) = undefined
 
--- A nonzero divisor may have zero terms; handle a finite initial prefix.
+-- The divisor needs a nonzero limit and nonzero terms.
 (</>) :: R -> R -> R
 (</>) = undefined
 
--- Negative exponents require a nonzero base; use x^0 = 1.
+inverse :: R -> R
+inverse = undefined
+
+-- Negative powers require a nonzero limit and nonzero base terms.
 (<^>) :: R -> Z -> R
 (<^>) = undefined
 
-absDiff :: R -> R -> R
-absDiff = undefined
-
-(|-|) :: R -> R -> R
-(|-|) = absDiff
-
--- Return rational approximations converging to the nonnegative square root.
+-- Bisect the interval [0, max 1 q] for q >= 0.
 sqrtQ :: Q -> R
-sqrtQ = undefined
-
--- Require a nonnegative limit; its representative may contain negative terms.
-sqrt :: R -> R
-sqrt = undefined
-
--- Sum the initial term and n further terms; next receives a one-based index.
-series :: Nat -> (Q -> Q -> Q) -> Q -> Q
-series n next first = go n 1 first first
+sqrtQ q = R (\n -> bisect n 0 (max 1 q))
   where
-    go :: Nat -> Q -> Q -> Q -> Q
-    go Zero _ _ total = total
-    go (Succ remaining) k term total =
-        let following = next k term
-        in go remaining (k + 1) following (total + following)
+    bisect n lo hi = case n of
+        Zero -> mid
+        Succ k
+            | mid * mid <= q -> bisect k mid hi
+            | otherwise      -> bisect k lo mid
+      where
+        mid = (lo + hi) / 2
 
--- Leibniz partial sums: 4, 8/3, 52/15, ...; convergence is slow.
+-- The limit must be nonnegative even if some terms are negative.
+sqrt :: R -> R
+sqrt (R f) = R (\n -> sqrtQ (max 0 (f n)) !! n)
+
+-- Sum the first term plus n more, with indices starting at one.
+series :: Nat -> (Q -> Q -> Q) -> Q -> Q
+series n next = go n 1
+  where
+    go Zero _ term = term
+    go (Succ remaining) k term =
+        term + go remaining (k + 1) (next k term)
+
+e :: R
+e = R (\n -> series n (flip (/)) 1)
+
+phi :: R
+phi = R ratio
+  where
+    ratio Zero = 1
+    ratio (Succ n) = 1 + 1 / ratio n
+
 pi :: R
 pi = R (\n ->
     4 * series n (\k term -> negate term * (2*k - 1) / (2*k + 1)) 1)
 
--- Factorial series partial sums: 1, 2, 5/2, 8/3, ...
-e :: R
-e = R (\n -> series n (flip (/)) 1)
+-- The limit must be positive.
+ln :: R -> R
+ln (R f) = R termAt
+  where
+    termAt n
+        | q <= 0 = 0
+        | otherwise = 2 * series n next t
+      where
+        q = f n
+        t = (q - 1) / (q + 1)
+        tSquared = t * t
+        next k term = term * tSquared * (2 * k - 1) / (2 * k + 1)
 
--- Taylor partial sums converge uniformly on bounded intervals.
+-- The base must be positive and different from one.
+log :: R -> R -> R
+log = undefined
+
 exp :: R -> R
-exp (R x) = R (\n ->
-    let q = x n
-    in series n (\k term -> term * q / k) 1)
+exp (R f) = R (\n -> series n (\k term -> term * f n / k) 1)
 
 -- Angles are in radians.
 sin :: R -> R
-sin (R x) = R (\n ->
-    let q = x n
-        qSquared = q * q
-    in series n
-        (\k term -> negate term * qSquared / ((2*k) * (2*k + 1)))
-        q)
+sin (R f) = R (\n ->
+    let x = f n
+        xSquared = x * x
+        step k term = negate term * xSquared / ((2 * k) * (2 * k + 1))
+    in series n step x)
 
 cos :: R -> R
-cos (R x) = R (\n ->
-    let q = x n
-        qSquared = q * q
-    in series n
-        (\k term -> negate term * qSquared / ((2*k - 1) * (2*k)))
-        1)
+cos (R f) = R (\n ->
+    let x = f n
+        xSquared = x * x
+        step k term = negate term * xSquared / ((2 * k - 1) * (2 * k))
+    in series n step 1)
 
--- Defined only when cos x is nonzero.
+-- Requires nonzero cosine terms.
 tan :: R -> R
-tan x = sin x / cos x
+tan = undefined
 
--- Ratios of consecutive Fibonacci numbers: 1, 2, 3/2, 5/3, ...
-phi :: R
-phi = R (\n -> ratio n 1 1)
-  where
-    ratio :: Nat -> Q -> Q -> Q
-    ratio Zero a b = b / a
-    ratio (Succ n) a b = ratio n b (a + b)
+toR :: Real a => a -> R
+toR = qToR . toQ
+
+fromR :: Fractional a => R -> a
+fromR (R f) = fromQ (f limit)
 
 instance Num R where
     (+) = (<+>)
-
     (*) = (<*>)
-
     (-) = (<->)
 
-    negate = undefined
-
-    abs = undefined
-
-    -- Exact signum is not generally computable at zero.
-    signum = undefined
-
-    fromInteger = qToR . fromInteger
+    abs = abso
+    signum = sg
+    fromInteger = toR
 
 instance Fractional R where
     (/) = (</>)
 
-    -- Defined only for nonzero limits; exact zero detection is not decidable.
-    recip = undefined
-
+    recip = inverse
     fromRational = qToR . fromRational
 
 infixl 6 <+>, <->
 infixl 7 <*>, </>
 infixr 8 <^>
-infixl 6 |-|, `absDiff`
