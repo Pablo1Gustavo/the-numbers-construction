@@ -1,72 +1,59 @@
 module Constructions.Base.Bool where
 
-import Prelude hiding
-    ( Bool(..)
-    , not
-    , (&&)
-    , (||)
-    , and
-    , or
-    , all
-    , any
-    )
+import Prelude hiding (not, (&&), (||))
 
-data Bool = False | True
+data B = T | F
 
-instance Show Bool where
+instance Show B where
     show = undefined
 
-instance Eq Bool where
+instance Eq B where
     (==) = undefined
 
-instance Ord Bool where
+instance Ord B where
     (<=) = undefined
 
 -- NOT
-not :: Bool -> Bool
+not :: B -> B
 not = undefined
 
 -- IF / THEN / ELSE
-ifThenElse :: Bool -> a -> a -> a
+ifThenElse :: B -> a -> a -> a
 ifThenElse = undefined
 
 -- AND
-(&&) :: Bool -> Bool -> Bool
+(&&) :: B -> B -> B
 (&&) = undefined
 
 -- OR
-(||) :: Bool -> Bool -> Bool
+(||) :: B -> B -> B
 (||) = undefined
 
 -- NAND
-(/|\) :: Bool -> Bool -> Bool
+(/|\) :: B -> B -> B
 (/|\) = undefined
 
 -- NOR
-(\|/) :: Bool -> Bool -> Bool
+(\|/) :: B -> B -> B
 (\|/) = undefined
 
 -- XOR
-(<=/=>) :: Bool -> Bool -> Bool
-(<=/=>) = undefined
+(<=/>) :: B -> B -> B
+(<=/>) = undefined
 
 -- Implication
-(==>) :: Bool -> Bool -> Bool
+(==>) :: B -> B -> B
 (==>) = undefined
 
 -- Reverse implication
-(<==) :: Bool -> Bool -> Bool
+(<==) :: B -> B -> B
 (<==) = undefined
 
 -- Equivalence
-(<=>) :: Bool -> Bool -> Bool
+(<=>) :: B -> B -> B
 (<=>) = undefined
 
 infixr 3 &&
-infixr 2 ||
-infixr 2 /|\
-infixr 2 \|/
-infixr 2 <=/=>
-infixr 1 ==>
+infixr 2 ||, /|\, \|/, <=/>
+infixr 1 ==>, <=>
 infixl 1 <==
-infixr 1 <=>
